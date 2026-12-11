@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parabola Shooter — 적분법이 명중을 바꾼다</title>
+  <link rel="stylesheet" href="src/game/style.css">
+</head>
+<body>
+  <header>
+    <h1>Parabola Shooter</h1>
+    <p class="subtitle">바람과 공기저항 속 포물선 슈팅 — 오일러·RK4 적분법 비교</p>
+  </header>
+
+  <main>
+    <canvas id="field" width="960" height="400" aria-label="게임 화면"></canvas>
+
+    <section class="panel controls">
+      <label><span>각도 <output id="angleOut">45</output>°</span>
+        <input id="angle" type="range" min="5" max="85" step="0.5" value="45">
+      </label>
+      <label><span>속도 <output id="speedOut">30</output> m/s</span>
+        <input id="speed" type="range" min="10" max="50" step="0.5" value="30">
+      </label>
+      <label><span>적분법</span>
+        <select id="method">
+          <option value="euler">Euler (1차)</option>
+          <option value="semiImplicit">Semi-implicit Euler (1차)</option>
+          <option value="rk4" selected>RK4 (4차)</option>
+        </select>
+      </label>
+      <label><span>dt</span>
+        <select id="dt">
+          <option value="0.2">0.2 s</option>
+          <option value="0.1">0.1 s</option>
+          <option value="0.05">0.05 s</option>
+          <option value="0.02" selected>0.02 s</option>
+          <option value="0.01">0.01 s</option>
+        </select>
+      </label>
+      <label class="check"><input id="showRef" type="checkbox" checked> 기준해 궤적(RK4, dt=1e-4) 함께 보기</label>
+      <div class="buttons wide">
+        <button id="fire">발사 (Space)</button>
+        <button id="cpu">컴퓨터 차례</button>
+        <button id="next">다음 스테이지</button>
+      </div>
+    </section>
+
+    <section class="panel info">
+      <div id="stageInfo"></div>
+      <div id="shotInfo">각도와 속도를 정하고 발사하세요. (←→ 각도, ↑↓ 속도)</div>
+      <div id="score"></div>
+    </section>
+  </main>
+
+  <footer>EE370 소프트웨어랩 Term Project · 3강 적분·미분, 5강 랜덤, 12~14강 Git·바이브 코딩 연계</footer>
+  <script type="module" src="src/game/main.js"></script>
+</body>
+</html>
