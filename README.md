@@ -36,8 +36,8 @@
 git clone https://github.com/yejun0715/parabola-shooter
 cd parabola-shooter
 
-# 1) 게임 실행: ES 모듈이라 파일을 더블클릭하지 말고 로컬 서버로 엽니다
-python3 -m http.server 8000
+# 1) 게임 실행: ES 모듈이라 파일을 더블클릭하지 말고 동봉한 서버로 엽니다
+python serve.py          # (macOS/Linux는 python3 serve.py)
 # 브라우저에서 http://localhost:8000 접속
 
 # 2) 단위 테스트 (8개)
@@ -50,6 +50,8 @@ npm run experiments
 pip install -r requirements.txt
 npm run plot
 ```
+
+`python -m http.server`를 쓰면 일부 Windows PC에서 .js가 text/plain으로 전송되어 화면이 비고 스타일이 깨집니다. `serve.py`는 MIME 타입을 직접 지정해 이 문제를 피합니다.
 
 실험 설정(시드, dt 목록, 샷 수 등)은 `data/experiment_config.json`에서 바꿀 수 있습니다.
 
@@ -64,6 +66,7 @@ npm run plot
 
 ```
 index.html                 게임 페이지
+serve.py                   게임용 로컬 서버 (MIME 타입 고정)
 src/core/                  물리·적분·판정·탐색 (게임과 실험이 공유)
   constants.js             물리 상수, 게임 범위
   physics.js               운동 방정식, 해석해
