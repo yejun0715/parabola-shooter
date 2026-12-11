@@ -58,6 +58,7 @@ npm run plot
 - 각도·속도 슬라이더 또는 ←→(각도), ↑↓(속도), Space(발사)
 - 적분법·dt를 바꿔 쏘면 점선(기준해: RK4, dt = 10⁻⁴ s)과 비교해 착지 오차와 판정 차이를 보여 줍니다
 - "컴퓨터 차례": 선택한 적분법으로 명중 각도를 계산해 쏩니다
+- 주소 뒤에 `?seed=1`을 붙이면 같은 스테이지가 재현됩니다 (발표 데모: seed 1, Euler dt 0.1 s, 26°, 32 m/s)
 
 ## 폴더 구조
 
@@ -76,6 +77,8 @@ src/plot/plot_results.py   그래프 생성
 tests/                     단위 테스트
 data/experiment_config.json 실험 입력 설정
 results/                   CSV, 그래프, 실행 화면 캡처, summary.json
+slides/                    발표자료.pdf (원본 slides.html)
+video/script.txt           발표 대본
 ```
 
 ## 결과 요약

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Parabola Shooter 발표자료</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --ink:#1d2433; --muted:#5b6475; --accent:#00798c; --red:#d1495b; --yellow:#edae49; --bg:#ffffff; --soft:#eef5f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "NanumGothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); }
+  section { width:1280px; height:720px; padding:56px 72px 48px; position:relative; overflow:hidden; page-break-after:always; background:var(--bg); }
+  section:last-child { page-break-after:auto; }
+  h1 { font-size:46px; margin:0 0 14px; line-height:1.25; }
+  h2 { font-size:34px; margin:0 0 26px; padding-bottom:12px; border-bottom:3px solid var(--accent); }
+  h3 { font-size:22px; margin:0 0 10px; color:var(--accent); }
+  p, li { font-size:22px; line-height:1.55; }
+  ul { margin:0; padding-left:26px; }
+  li { margin-bottom:8px; }
+  .muted { color:var(--muted); }
+  .num { position:absolute; right:40px; bottom:24px; font-size:15px; color:var(--muted); }
+  .tag { position:absolute; left:72px; bottom:24px; font-size:15px; color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start; }
+  .cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .card { background:var(--soft); border-radius:10px; padding:20px 22px; }
+  .big { font-size:54px; font-weight:800; color:var(--accent); line-height:1.1; }
+  .big.red { color:var(--red); }
+  .cap { font-size:17px; color:var(--muted); margin-top:6px; }
+  img.fig { width:100%; border:1px solid #e3e6ea; border-radius:6px; }
+  table { border-collapse:collapse; width:100%; font-size:19px; }
+  th, td { border-bottom:1px solid #d8dde3; padding:9px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); }
+  .eq { font-family:"NanumGothicCoding",monospace; font-size:21px; background:#f6f7f9; border-radius:8px; padding:14px 18px; line-height:1.7; }
+  .cover { background:linear-gradient(135deg,#00798c 0%,#0b4f6c 100%); color:#fff; display:flex; flex-direction:column; justify-content:center; }
+  .cover h1 { font-size:58px; }
+  .cover p { font-size:26px; opacity:.92; }
+  .flow { display:flex; align-items:center; gap:14px; margin-top:10px; }
+  .box { border:2px solid var(--accent); border-radius:10px; padding:14px 16px; font-size:19px; text-align:center; background:#fff; min-width:150px; }
+  .box b { display:block; font-size:20px; margin-bottom:4px; }
+  .arrow { font-size:30px; color:var(--accent); }
+  .hl { background:#fff3cd; padding:0 4px; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="cover">
+  <p style="margin:0 0 10px;">EE370 소프트웨어랩 Term Project</p>
+  <h1>Parabola Shooter<br>적분법의 정확도가 명중을 바꾸는가</h1>
+  <p>바람과 공기저항 속 포물선 슈팅 게임 · 오일러 vs RK4</p>
+  <p style="margin-top:40px;font-size:22px;">이예준 · github.com/yejun0715/parabola-shooter</p>
+</section>
+
+<!-- 2 동기 -->
+<section>
+  <h2>문제 제기: dt를 줄이면 오차가 준다, 그래서?</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>3강에서 낙하 거리를 적분하며 <b>dt가 작을수록 오차가 준다</b>는 것을 숫자로 확인했다.</li>
+        <li>하지만 그 오차가 <b>실제 프로그램의 결과</b>를 바꾸는지는 체감하지 못했다.</li>
+        <li>게임에서는 오차 1 m가 <b>명중과 빗나감</b>을 가른다.</li>
+      </ul>
+      <div class="card" style="margin-top:22px;">
+        <h3>목표</h3>
+        <p style="margin:0;">같은 샷이 적분법에 따라 맞기도, 빗나가기도 하는 게임을 만들고, 그 차이를 해석해·기준해와 숫자로 비교한다.</p>
+      </div>
+    </div>
+    <div>
+      <img class="fig" src="../results/screenshot_game_mismatch_euler.png">
+      <div class="cap">Euler(dt = 0.1 s)는 명중, 기준해는 1.5 m 짧게 떨어져 빗나감</div>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 연계 강의 -->
+<section>
+  <h2>연계 강의: 강의에서 한 것 → 새로 한 것</h2>
+  <table>
+    <tr><th style="width:17%">강의</th><th style="width:36%">강의에서 한 것</th><th>이 프로젝트에서 새로 한 것</th></tr>
+    <tr><td><b>3강 적분</b></td><td>등가속도 낙하를 중점합으로 적분, 해석해 490 m와 비교</td><td>항력·바람으로 <b>해석해가 없는 운동</b>을 ODE로 세우고 Euler·반암시적 Euler·RK4로 적분, 오차 차수 검증</td></tr>
+    <tr><td><b>3강 미분</b></td><td>중앙차분, "How to hit? v0? θ?"</td><td>착지 오차 e(θ)를 중앙차분으로 미분 → <b>뉴턴법</b>으로 명중 각도를 찾는 컴퓨터 상대</td></tr>
+    <tr><td><b>3강 성능</b></td><td>SNR(dB), 성능 = 정확도 / 시간, float 오차</td><td>세 적분법의 SNR vs 계산 시간, float32 vs float64 비교</td></tr>
+    <tr><td><b>4-2강 LSM</b></td><td>최소제곱 직선 맞춤</td><td>log-log 오차 그래프의 기울기(오차 차수)를 최소제곱으로 추정</td></tr>
+    <tr><td><b>5강 랜덤</b></td><td>가우시안 난수</td><td>바람을 Box–Muller로 생성, 시드 고정으로 실험 재현</td></tr>
+    <tr><td><b>12~14강</b></td><td>Git, 바이브 코딩</td><td>기능 단위 커밋, AI 활용 내역 기록</td></tr>
+  </table>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 물리 모델 -->
+<section>
+  <h2>설계 1: 물리 모델</h2>
+  <div class="cols">
+    <div>
+      <div class="eq">
+        상태 s = [x, y, vx, vy]<br>
+        dx/dt = vx,&nbsp;&nbsp; dy/dt = vy<br>
+        dvx/dt = −k |v − w| (vx − w)<br>
+        dvy/dt = −g − k |v − w| vy<br>
+        k = ½ ρ C<sub>d</sub> A / m
+      </div>
+      <p class="muted" style="font-size:18px;margin-top:14px;">ρ = 1.225 kg/m³, C<sub>d</sub> = 0.47 (구), 공 1 kg · 반지름 10 cm (NASA Glenn), w = 바람 속도</p>
+    </div>
+    <div>
+      <ul>
+        <li><b>k = 0</b>이면 강의의 포물선 → 해석해 R = v²sin2θ/g로 <b>검증</b> 가능</li>
+        <li><b>k &gt; 0</b>이면 속도 제곱 항력 때문에 해석해가 없음 → <b>수치 적분이 필수</b></li>
+        <li>바람은 항력을 통해서만 영향 (상대 속도 v − w)</li>
+        <li>바람 세기: 스테이지마다 N(0, 4²) m/s</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 적분기 -->
+<section>
+  <h2>설계 2: 세 가지 적분법</h2>
+  <div class="cols3">
+    <div class="card"><h3>Euler (1차)</h3><div class="eq" style="font-size:18px;">s<sub>n+1</sub> = s<sub>n</sub> + dt·f(s<sub>n</sub>)</div><p style="font-size:19px;">가장 단순. 한 스텝에 f 계산 1회</p></div>
+    <div class="card"><h3>반암시적 Euler (1차)</h3><div class="eq" style="font-size:18px;">v<sub>n+1</sub> = v<sub>n</sub> + dt·a<br>x<sub>n+1</sub> = x<sub>n</sub> + dt·v<sub>n+1</sub></div><p style="font-size:19px;">새 속도로 위치 갱신. 에너지 보존 문제에 강함</p></div>
+    <div class="card"><h3>RK4 (4차)</h3><div class="eq" style="font-size:18px;">k1…k4를 가중 평균<br>(1, 2, 2, 1)/6</div><p style="font-size:19px;">한 스텝에 f 계산 4회. 오차 ∝ dt⁴</p></div>
+  </div>
+  <ul style="margin-top:26px;">
+    <li>세 방법 모두 같은 인터페이스 <b>step(state, dt, params)</b> → 게임·실험에서 바꿔 끼우기</li>
+    <li>시간은 t += dt 누적이 아니라 <b>n·dt</b>로 계산 (강의 Example 2의 누적 오차 회피)</li>
+    <li>착지점은 마지막 두 스텝 사이를 <b>3차 Hermite 보간</b> → 보간 오차 O(dt⁴)가 RK4를 망치지 않음</li>
+  </ul>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 구조 -->
+<section>
+  <h2>설계 3: 프로그램 구조</h2>
+  <div class="flow" style="justify-content:center;margin-top:30px;">
+    <div class="box"><b>constants.js</b>물리 상수</div><span class="arrow">→</span>
+    <div class="box"><b>physics.js</b>운동 방정식</div><span class="arrow">→</span>
+    <div class="box"><b>integrators.js</b>Euler · 반암시적 · RK4</div><span class="arrow">→</span>
+    <div class="box"><b>simulate.js</b>궤적 · 착지 · 판정</div><span class="arrow">→</span>
+    <div class="box"><b>solver.js</b>명중 각도 탐색</div>
+  </div>
+  <div class="cols" style="margin-top:46px;">
+    <div class="card"><h3>브라우저 게임 (src/game)</h3><p style="margin:0;font-size:20px;">Canvas 렌더러 + UI. 적분법·dt 선택, 기준해 점선 비교, 컴퓨터 차례. JavaScript ES 모듈</p></div>
+    <div class="card"><h3>실험 (src/experiments)</h3><p style="margin:0;font-size:20px;">같은 core 모듈을 Node.js로 실행 → CSV 6종 → Python matplotlib 그래프. 설정은 data/experiment_config.json</p></div>
+  </div>
+  <p style="text-align:center;margin-top:28px;" class="muted">게임과 실험이 <b>같은 코드</b>를 쓰므로, 실험 결과가 곧 게임의 동작이다 · 단위 테스트 8개</p>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 컴퓨터 상대 -->
+<section>
+  <h2>구현: 컴퓨터 상대 — "How to hit?"에 답하기</h2>
+  <div class="cols">
+    <div>
+      <div class="eq">
+        e(θ) = landingX(θ) − targetX<br>
+        e′(θ) ≈ [e(θ + h/2) − e(θ − h/2)] / h<br>
+        θ<sub>k+1</sub> = θ<sub>k</sub> − e(θ<sub>k</sub>) / e′(θ<sub>k</sub>)
+      </div>
+      <ul style="margin-top:18px;">
+        <li>중앙차분: 강의 Example 5 방식</li>
+        <li>뉴턴 스텝이 구간을 벗어나면 <b>이분법</b>으로 대체 → 항상 수렴</li>
+        <li>황금분할 탐색으로 최대 사거리 각도를 먼저 찾아 낮은 궤도 구간에서 탐색</li>
+        <li>닿지 않으면 속도를 2.5 m/s씩 올림</li>
+      </ul>
+    </div>
+    <div>
+      <img class="fig" src="../results/screenshot_game_cpu_rk4.png">
+      <div class="cap">RK4로 조준한 컴퓨터 샷: 반복 4회(뉴턴 3회)로 명중</div>
+    </div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 검증 -->
+<section>
+  <h2>결과 1: 해석해 검증과 오차 차수</h2>
+  <div class="cols">
+    <div><img class="fig" src="../results/analytic_range_error.png"><div class="cap">항력 0: RK4 상대오차 4.1 × 10⁻¹⁵ (목표 10⁻⁶ 이하)</div></div>
+    <div><img class="fig" src="../results/order_of_accuracy.png"><div class="cap">항력 + 바람: 최소제곱 기울기 Euler 1.00 · RK4 4.02 (이론 1, 4)</div></div>
+  </div>
+  <p style="margin-top:14px;">→ dt를 절반으로 줄이면 Euler 오차는 ½, RK4 오차는 <b>1/16</b>. 구현이 이론과 일치함을 확인</p>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 판정 -->
+<section>
+  <h2>결과 2: 적분 오차가 판정을 바꾼다</h2>
+  <div class="cols">
+    <div><img class="fig" src="../results/hit_judgment_mismatch.png"></div>
+    <div>
+      <p style="margin-top:0;">무작위 샷 1,000개, 목표를 기준해 착지점 근처에 두어 절반이 명중하도록 설정</p>
+      <div class="cols" style="gap:16px;">
+        <div class="card"><div class="big red">5.5%</div><div class="cap">Euler, dt = 0.02 s (게임 기본값)</div></div>
+        <div class="card"><div class="big red">28.6%</div><div class="cap">Euler, dt = 0.1 s</div></div>
+        <div class="card"><div class="big">0%</div><div class="cap">RK4, dt = 0.2 s까지 모두</div></div>
+        <div class="card"><div class="big red">17.7%</div><div class="cap">반암시적 Euler, dt = 0.02 s</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 컴퓨터 상대 결과 -->
+<section>
+  <h2>결과 3: 부정확한 적분법은 조준도 틀리게 만든다</h2>
+  <div class="cols">
+    <div><img class="fig" src="../results/computer_player_hit_rate.png"></div>
+    <div>
+      <ul>
+        <li>무작위 100 스테이지, 컴퓨터가 각 적분법으로 조준 → <b>기준해로 실제 판정</b></li>
+        <li>RK4 dt = 0.02 s: <b>98%</b> 명중, 평균 반복 3.7회 (목표 95%, 10회 이하)</li>
+        <li>Euler dt = 0.1 s: 컴퓨터는 "맞힌다"고 계산하지만 실제로는 <b>40%</b>만 명중</li>
+        <li>Euler도 dt = 0.02 s면 98%: 평균 착지 오차 0.19 m &lt; 목표 반경 1.5 m</li>
+        <li class="muted">못 맞힌 2%는 최대 속도로도 닿지 않는 스테이지</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 성능 -->
+<section>
+  <h2>결과 4: 성능(정확도/시간)과 float32의 한계</h2>
+  <div class="cols">
+    <div><img class="fig" src="../results/snr_vs_time.png"><div class="cap">RK4는 dt = 0.1 s에서 이미 149 dB (0.008 ms) · Euler는 40 dB에 0.009 ms</div></div>
+    <div><img class="fig" src="../results/float32_vs_float64.png"><div class="cap">float32 Euler는 dt ≈ 4 × 10⁻⁴ s 이하에서 오히려 오차 증가</div></div>
+  </div>
+  <p style="margin-top:12px;">→ 같은 시간이면 RK4가 100 dB 이상 정확. dt를 무작정 줄이는 것보다 <b>고차 방법 + 충분한 정밀도</b>가 효율적</p>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 고찰 -->
+<section>
+  <h2>분석: 실패 사례와 원인</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>반암시적 Euler가 Euler보다 나빴다</h3>
+      <ul style="font-size:20px;">
+        <li>예상: "더 안정적" → 더 정확할 것</li>
+        <li>결과: dt = 0.02 s 판정 불일치 17.7% (Euler 5.5%), 평균 착지 오차 0.53 m (Euler 0.19 m)</li>
+        <li>항력 0에서는 두 방법 오차 크기가 같고 부호만 반대 → 차이는 <b>항력 항</b>에서 발생</li>
+        <li>장점(에너지 보존)은 항력으로 에너지가 빠지는 짧은 비행에서는 의미가 없음</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>float32: 작은 dt의 역설</h3>
+      <ul style="font-size:20px;">
+        <li>dt를 줄이면 절단 오차는 줄지만 스텝 수가 늘어 <b>반올림 오차가 누적</b></li>
+        <li>강의 Example 2 (dt = 0.01을 10⁶번 더하기)와 같은 현상을 궤적에서 재현</li>
+        <li>RK4 float32는 처음부터 반올림 오차가 지배 (10⁻⁵ m 수준)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 결론 -->
+<section>
+  <h2>결론 · 한계 · 개선 방향</h2>
+  <div class="cols">
+    <div>
+      <h3>결론</h3>
+      <ul>
+        <li>적분 오차는 숫자가 아니라 <b>게임 결과</b>를 바꾼다: Euler 기본 설정에서 20번에 1번꼴</li>
+        <li>RK4는 오차 차수 4.02로 이론과 일치, 큰 dt에서도 판정 불일치 0%</li>
+        <li>성공 기준 4개 모두 달성</li>
+      </ul>
+    </div>
+    <div>
+      <h3>한계와 개선</h3>
+      <ul>
+        <li>공기 밀도·항력계수 상수 가정, 공의 회전(마그누스 힘) 미반영</li>
+        <li>바람은 높이와 무관한 상수</li>
+        <li>적응형 dt(RK45)로 같은 정확도를 더 적은 스텝으로</li>
+        <li>장애물·스테이지 확장, 웹 배포</li>
+      </ul>
+    </div>
+  </div>
+  <table style="margin-top:22px;font-size:18px;">
+    <tr><th>계획서 성공 기준</th><th>결과</th><th style="width:10%">판정</th></tr>
+    <tr><td>항력 0, RK4(dt = 0.01 s) 상대오차 10⁻⁶ 이하</td><td>4.1 × 10⁻¹⁵</td><td>달성</td></tr>
+    <tr><td>오차 차수 Euler 1 ± 0.1, RK4 4 ± 0.3</td><td>1.00 / 4.02</td><td>달성</td></tr>
+    <tr><td>RK4 dt = 0.02 s 판정 불일치 0%</td><td>0% (1,000샷)</td><td>달성</td></tr>
+    <tr><td>컴퓨터 상대 95% 이상 명중, 평균 반복 10회 이하</td><td>98%, 3.7회</td><td>달성</td></tr>
+  </table>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 AI·Git -->
+<section>
+  <h2>개발 과정과 AI 활용</h2>
+  <div class="cols">
+    <div>
+      <h3>Git</h3>
+      <ul>
+        <li>기능 단위 커밋: 물리 모델 → 적분기 → 시뮬레이션 → 탐색기 → 테스트 → 게임 → 실험 → 그래프 → README</li>
+        <li>실험 설정을 data/에 분리해 명령 한 줄로 재현</li>
+      </ul>
+      <div class="eq" style="font-size:15px;line-height:1.55;margin-top:14px;">
+        Add projectile physics model (gravity, drag, wind)<br>
+        Add Euler, semi-implicit Euler and RK4 integrators<br>
+        Add shot simulation with Hermite landing detection<br>
+        Add computer player: central-difference Newton<br>
+        Add unit tests · Add browser game<br>
+        Add experiment scripts · Add result figures · README
+      </div>
+    </div>
+    <div>
+      <h3>AI 활용 (Claude)</h3>
+      <ul>
+        <li>용도: 주제 기획, 구조 설계, 코드·그래프·README 초안</li>
+        <li>검증: 해석해 비교, 오차 차수 이론값 확인, 단위 테스트 8개, 직접 플레이</li>
+        <li>사용 내역은 README에 기록</li>
+      </ul>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:30px;font-size:28px;"><b>감사합니다</b></p>
+  <div class="num">14</div>
+</section>
+
+</body>
+</html>
