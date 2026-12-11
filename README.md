@@ -36,11 +36,10 @@
 git clone https://github.com/yejun0715/parabola-shooter
 cd parabola-shooter
 
-# 1) 게임 실행: ES 모듈이라 파일을 더블클릭하지 말고 동봉한 서버로 엽니다
-python serve.py          # (macOS/Linux는 python3 serve.py)
-# 브라우저에서 http://localhost:8000 접속
+# 1) 게임 실행: index.html을 더블클릭해 브라우저로 열면 바로 실행됩니다 (서버 불필요)
+#    서버로 열고 싶다면: python serve.py → http://localhost:8000
 
-# 2) 단위 테스트 (8개)
+# 2) 단위 테스트 (10개)
 npm test
 
 # 3) 실험 6종 실행 → results/csv/*.csv, results/summary.json (약 20초)
@@ -51,7 +50,7 @@ pip install -r requirements.txt
 npm run plot
 ```
 
-`python -m http.server`를 쓰면 일부 Windows PC에서 .js가 text/plain으로 전송되어 화면이 비고 스타일이 깨집니다. `serve.py`는 MIME 타입을 직접 지정해 이 문제를 피합니다.
+게임은 `src/`의 ES 모듈을 하나로 묶은 `dist/game.bundle.js`(일반 스크립트)를 불러옵니다. 그래서 파일로 열어도, 어떤 서버로 열어도 동작합니다. `src/`를 고친 뒤에는 `npm run build`로 번들을 다시 만들어야 하며, `npm test`가 번들이 최신인지 검사합니다.
 
 실험 설정(시드, dt 목록, 샷 수 등)은 `data/experiment_config.json`에서 바꿀 수 있습니다.
 
@@ -60,13 +59,14 @@ npm run plot
 - 각도·속도 슬라이더 또는 ←→(각도), ↑↓(속도), Space(발사)
 - 적분법·dt를 바꿔 쏘면 점선(기준해: RK4, dt = 10⁻⁴ s)과 비교해 착지 오차와 판정 차이를 보여 줍니다
 - "컴퓨터 차례": 선택한 적분법으로 명중 각도를 계산해 쏩니다
-- 주소 뒤에 `?seed=1`을 붙이면 같은 스테이지가 재현됩니다 (발표 데모: seed 1, Euler dt 0.1 s, 26°, 32 m/s)
+- 주소창 끝에 `?seed=1`을 붙이면 같은 스테이지가 재현됩니다 (발표 데모: seed 1, Euler dt 0.1 s, 26°, 32 m/s)
 
 ## 폴더 구조
 
 ```
-index.html                 게임 페이지
-serve.py                   게임용 로컬 서버 (MIME 타입 고정)
+index.html                 게임 페이지 (스타일 포함)
+dist/game.bundle.js        src/를 묶은 게임 스크립트 (npm run build로 생성)
+serve.py                   선택용 로컬 서버 (MIME 타입 고정)
 src/core/                  물리·적분·판정·탐색 (게임과 실험이 공유)
   constants.js             물리 상수, 게임 범위
   physics.js               운동 방정식, 해석해
@@ -75,6 +75,7 @@ src/core/                  물리·적분·판정·탐색 (게임과 실험이 �
   solver.js                중앙차분 + 뉴턴법 명중 각도 탐색
   random.js                시드 난수, Box–Muller 가우시안
 src/game/                  Canvas 렌더러, UI
+src/build/bundle.js        번들 생성기
 src/experiments/           실험 스크립트 (Node)
 src/plot/plot_results.py   그래프 생성
 tests/                     단위 테스트
@@ -119,7 +120,7 @@ video/script.txt           발표 대본
 
 | 도구 | 용도 | 검증 방법 |
 | --- | --- | --- |
-| Claude (Claude Code) | 주제 기획 정리, 프로젝트 구조 설계, 코드 초안(물리·적분기·UI·실험·그래프), README 초안 | 적분기는 항력 0 해석해와 비교(RK4 상대오차 10⁻¹⁵), 오차 차수가 이론값(1, 4)과 일치하는지 확인, 단위 테스트 8개, 브라우저에서 직접 플레이하며 동작 확인 |
+| Claude (Claude Code) | 주제 기획 정리, 프로젝트 구조 설계, 코드 초안(물리·적분기·UI·실험·그래프), README 초안 | 적분기는 항력 0 해석해와 비교(RK4 상대오차 10⁻¹⁵), 오차 차수가 이론값(1, 4)과 일치하는지 확인, 단위 테스트 10개, 브라우저에서 직접 플레이하며 동작 확인 |
 
 AI가 작성한 코드는 모두 직접 읽고 설명할 수 있도록 확인했으며, 수정한 내용은 커밋 이력에 남아 있습니다.
 

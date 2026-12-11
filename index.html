@@ -4,7 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parabola Shooter — 적분법이 명중을 바꾼다</title>
-  <link rel="stylesheet" href="src/game/style.css">
+  <!-- styles are inline so the page looks right even if the server sends wrong MIME types -->
+  <style>
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --accent: #2463eb;
+  --hit: #138a4a;
+  --miss: #c2362f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+header, footer { text-align: center; padding: 12px; }
+header h1 { margin: 0; font-size: 1.6rem; }
+.subtitle { margin: 4px 0 0; color: var(--muted); }
+footer { color: var(--muted); font-size: 0.85rem; }
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+  padding: 0 10px;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  background: linear-gradient(#cfe6ff, #eef6ff 70%);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 16px;
+  align-items: end;
+}
+
+.controls label { display: grid; gap: 4px; font-size: 0.95rem; }
+.controls label.check { display: flex; align-items: center; gap: 6px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.controls .wide { grid-column: span 2; }
+
+button {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+#cpu { background: #6b4fd8; }
+#next { background: #4b5563; }
+
+.info { display: grid; gap: 6px; line-height: 1.5; }
+.hit { color: var(--hit); font-weight: 700; }
+.miss { color: var(--miss); font-weight: 700; }
+  </style>
 </head>
 <body>
   <header>
@@ -54,6 +131,7 @@
   </main>
 
   <footer>EE370 소프트웨어랩 Term Project · 3강 적분·미분, 5강 랜덤, 12~14강 Git·바이브 코딩 연계</footer>
-  <script type="module" src="src/game/main.js"></script>
+  <!-- classic script built from src/ by `npm run build` (works from file:// and any server) -->
+  <script src="dist/game.bundle.js"></script>
 </body>
 </html>
