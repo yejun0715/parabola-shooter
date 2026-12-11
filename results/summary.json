@@ -1,0 +1,132 @@
+{
+  "config": {
+    "description": "Input settings for src/experiments/run_all.js. Change values here to rerun with other settings.",
+    "seed": 42,
+    "baseShot": {
+      "speed": 30,
+      "angleDeg": 40
+    },
+    "windForOrderTest": 3,
+    "orderTestDuration": 2,
+    "analyticDts": [
+      0.2,
+      0.1,
+      0.05,
+      0.025,
+      0.0125,
+      0.00625,
+      0.003125,
+      0.0015625,
+      0.00078125
+    ],
+    "orderDts": [
+      0.1,
+      0.05,
+      0.025,
+      0.0125,
+      0.00625,
+      0.003125,
+      0.0015625,
+      0.00078125
+    ],
+    "judgmentDts": [
+      0.2,
+      0.1,
+      0.05,
+      0.02,
+      0.01,
+      0.005
+    ],
+    "judgmentShots": 1000,
+    "solverStages": 100,
+    "solverSettings": [
+      {
+        "method": "rk4",
+        "dt": 0.02
+      },
+      {
+        "method": "euler",
+        "dt": 0.02
+      },
+      {
+        "method": "euler",
+        "dt": 0.1
+      }
+    ],
+    "float32Dts": [
+      0.1,
+      0.025,
+      0.00625,
+      0.0015625,
+      0.000390625,
+      0.00009765625,
+      0.0000244140625
+    ],
+    "timingRepeats": 200
+  },
+  "generatedAt": "2026-12-11T07:49:17.359Z",
+  "exp1_analytic": {
+    "exactRange": 90.44152833785583,
+    "rk4RelErrorAtDt0125": 4.085315997923037e-15
+  },
+  "exp2_order": {
+    "slopes": {
+      "euler": 1.0016316726535128,
+      "semiImplicit": 1.001736221671085,
+      "rk4": 4.017314745575419
+    },
+    "duration": 2,
+    "wind": 3
+  },
+  "exp3_judgment": {
+    "shots": 1000,
+    "refHitRate": 0.502,
+    "rk4MismatchAtDt002": 0,
+    "eulerMismatchAtDt002": 0.055,
+    "eulerMismatchAtDt01": 0.286
+  },
+  "exp4_solver": {
+    "rk4_dt0.02": {
+      "hitRate": 0.98,
+      "reachable": 98,
+      "meanIterations": 3.683673469387755
+    },
+    "euler_dt0.02": {
+      "hitRate": 0.98,
+      "reachable": 98,
+      "meanIterations": 3.7551020408163267
+    },
+    "euler_dt0.1": {
+      "hitRate": 0.4,
+      "reachable": 99,
+      "meanIterations": 3.797979797979798
+    }
+  },
+  "exp5_performance": {
+    "cheapestAt40dB": {
+      "euler": {
+        "dt": 0.025,
+        "snrDb": 45.48207875120154,
+        "ms": 0.008896340000010241
+      },
+      "semiImplicit": {
+        "dt": 0.025,
+        "snrDb": 41.60615415829291,
+        "ms": 0.006496485000006942
+      },
+      "rk4": {
+        "dt": 0.1,
+        "snrDb": 149.30855152100747,
+        "ms": 0.008319835000002059
+      }
+    }
+  },
+  "exp6_float32": {
+    "bestError": {
+      "euler32": 0.0042358961359726215,
+      "euler64": 0.00023925780621071536,
+      "rk4_32": 0.000011568984586389705,
+      "rk4_64": 1.5888218580782548e-14
+    }
+  }
+}
