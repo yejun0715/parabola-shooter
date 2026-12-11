@@ -39,7 +39,7 @@ cd parabola-shooter
 # 1) 게임 실행: index.html을 더블클릭해 브라우저로 열면 바로 실행됩니다 (서버 불필요)
 #    서버로 열고 싶다면: python serve.py → http://localhost:8000
 
-# 2) 단위 테스트 (10개)
+# 2) 단위 테스트 (11개)
 npm test
 
 # 3) 실험 6종 실행 → results/csv/*.csv, results/summary.json (약 20초)
@@ -50,7 +50,7 @@ pip install -r requirements.txt
 npm run plot
 ```
 
-게임은 `src/`의 ES 모듈을 하나로 묶은 `dist/game.bundle.js`(일반 스크립트)를 불러옵니다. 그래서 파일로 열어도, 어떤 서버로 열어도 동작합니다. `src/`를 고친 뒤에는 `npm run build`로 번들을 다시 만들어야 하며, `npm test`가 번들이 최신인지 검사합니다.
+`npm run build`가 `src/`의 ES 모듈을 하나로 묶어(`dist/game.bundle.js`) index.html 안에 직접 넣습니다. 그래서 index.html 한 파일만으로 파일로 열어도, 어떤 서버로 열어도 동작합니다. `src/`를 고친 뒤에는 `npm run build`를 다시 실행해야 하며, `npm test`가 index.html의 코드가 최신인지 검사합니다. 스크립트 오류가 나면 화면 아래 안내 칸에 오류 내용이 표시됩니다.
 
 실험 설정(시드, dt 목록, 샷 수 등)은 `data/experiment_config.json`에서 바꿀 수 있습니다.
 
@@ -64,8 +64,8 @@ npm run plot
 ## 폴더 구조
 
 ```
-index.html                 게임 페이지 (스타일 포함)
-dist/game.bundle.js        src/를 묶은 게임 스크립트 (npm run build로 생성)
+index.html                 게임 페이지 (스타일·게임 코드 포함, 단독 실행)
+dist/game.bundle.js        src/를 묶은 게임 코드 (npm run build로 생성, index.html에 인라인)
 serve.py                   선택용 로컬 서버 (MIME 타입 고정)
 src/core/                  물리·적분·판정·탐색 (게임과 실험이 공유)
   constants.js             물리 상수, 게임 범위
@@ -120,7 +120,7 @@ video/script.txt           발표 대본
 
 | 도구 | 용도 | 검증 방법 |
 | --- | --- | --- |
-| Claude (Claude Code) | 주제 기획 정리, 프로젝트 구조 설계, 코드 초안(물리·적분기·UI·실험·그래프), README 초안 | 적분기는 항력 0 해석해와 비교(RK4 상대오차 10⁻¹⁵), 오차 차수가 이론값(1, 4)과 일치하는지 확인, 단위 테스트 10개, 브라우저에서 직접 플레이하며 동작 확인 |
+| Claude (Claude Code) | 주제 기획 정리, 프로젝트 구조 설계, 코드 초안(물리·적분기·UI·실험·그래프), README 초안 | 적분기는 항력 0 해석해와 비교(RK4 상대오차 10⁻¹⁵), 오차 차수가 이론값(1, 4)과 일치하는지 확인, 단위 테스트 11개, 브라우저에서 직접 플레이하며 동작 확인 |
 
 AI가 작성한 코드는 모두 직접 읽고 설명할 수 있도록 확인했으며, 수정한 내용은 커밋 이력에 남아 있습니다.
 

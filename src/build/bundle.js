@@ -15,6 +15,23 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BUNDLE_PATH = join(ROOT, 'dist', 'game.bundle.js');
+export const INDEX_PATH = join(ROOT, 'index.html');
+
+const START = '<!-- BUNDLE:START';
+const END = '<!-- BUNDLE:END -->';
+
+/**
+ * Puts the bundle inline into index.html between the BUNDLE markers, so the
+ * page is a single self-contained file that needs no other script to load.
+ */
+export function inlineIntoHtml(html, bundle) {
+  const a = html.indexOf(START);
+  const b = html.indexOf(END);
+  if (a < 0 || b < a) throw new Error('BUNDLE markers not found in index.html');
+  const headerEnd = html.indexOf('-->', a) + 3;
+  const safe = bundle.replace(/<\/script/gi, '<\\/script');
+  return `${html.slice(0, headerEnd)}\n  <script>\n${safe}  </script>\n  ${html.slice(b)}`;
+}
 
 /** Dependency order: each file only uses names from files above it. */
 const FILES = [
@@ -50,6 +67,8 @@ export function buildBundle() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(dirname(BUNDLE_PATH), { recursive: true });
-  writeFileSync(BUNDLE_PATH, buildBundle());
-  console.log('wrote', BUNDLE_PATH);
+  const bundle = buildBundle();
+  writeFileSync(BUNDLE_PATH, bundle);
+  writeFileSync(INDEX_PATH, inlineIntoHtml(readFileSync(INDEX_PATH, 'utf8'), bundle));
+  console.log('wrote', BUNDLE_PATH, 'and inlined it into', INDEX_PATH);
 }
