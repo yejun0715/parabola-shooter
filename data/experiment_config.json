@@ -1,0 +1,19 @@
+{
+  "description": "Input settings for src/experiments/run_all.js. Change values here to rerun with other settings.",
+  "seed": 42,
+  "baseShot": { "speed": 30, "angleDeg": 40 },
+  "windForOrderTest": 3,
+  "orderTestDuration": 2.0,
+  "analyticDts": [0.2, 0.1, 0.05, 0.025, 0.0125, 0.00625, 0.003125, 0.0015625, 0.00078125],
+  "orderDts": [0.1, 0.05, 0.025, 0.0125, 0.00625, 0.003125, 0.0015625, 0.00078125],
+  "judgmentDts": [0.2, 0.1, 0.05, 0.02, 0.01, 0.005],
+  "judgmentShots": 1000,
+  "solverStages": 100,
+  "solverSettings": [
+    { "method": "rk4", "dt": 0.02 },
+    { "method": "euler", "dt": 0.02 },
+    { "method": "euler", "dt": 0.1 }
+  ],
+  "float32Dts": [0.1, 0.025, 0.00625, 0.0015625, 0.000390625, 0.00009765625, 0.0000244140625],
+  "timingRepeats": 200
+}
