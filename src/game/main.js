@@ -24,7 +24,9 @@ const ui = {
 };
 
 const renderer = new Renderer($('field'));
-const rng = mulberry32(Date.now() & 0xffffffff);
+// ?seed=123 in the URL replays the same stages (useful for demos); otherwise random.
+const seedParam = Number(new URLSearchParams(window.location.search).get('seed'));
+const rng = mulberry32(Number.isFinite(seedParam) && seedParam > 0 ? seedParam : Date.now() & 0xffffffff);
 const score = { player: { shots: 0, hits: 0 }, cpu: { shots: 0, hits: 0 } };
 
 let stage = null;
