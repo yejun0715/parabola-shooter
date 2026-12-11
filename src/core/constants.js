@@ -33,11 +33,11 @@ export const MAX_FLIGHT_TIME = 60;
 export const MIN_ANGLE_DEG = 5;
 export const MAX_ANGLE_DEG = 85;
 export const MIN_SPEED = 10;
-export const MAX_SPEED = 45;
+export const MAX_SPEED = 50;
 
 /** Target placement range and size [m]. */
 export const TARGET_MIN_DISTANCE = 20;
-export const TARGET_MAX_DISTANCE = 90;
+export const TARGET_MAX_DISTANCE = 80;
 export const TARGET_RADIUS = 1.5;
 
 /** Standard deviation of the random horizontal wind [m/s] (lecture 5, Gaussian). */
