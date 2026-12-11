@@ -1,0 +1,14 @@
+{
+  "name": "parabola-shooter",
+  "version": "1.0.0",
+  "description": "EE370 Term Project: projectile shooting game with numerical integration analysis (Euler vs RK4)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "experiments": "node src/experiments/run_all.js",
+    "plot": "python3 src/plot/plot_results.py",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=20" }
+}
